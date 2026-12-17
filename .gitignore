@@ -1,0 +1,7 @@
+__pycache__/
+*.py[cod]
+.lake/
+*.olean
+*.ilean
+*.olean.*
+.DS_Store

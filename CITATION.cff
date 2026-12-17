@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "Cite this software version for the algorithms, verification programs and formal proofs."
+type: software
+title: "Hypergraph counting thresholds and dominating sets — algorithms, tests and Lean 4 proofs"
+authors:
+  - family-names: Standrik
+    given-names: Anton
+    orcid: "https://orcid.org/0009-0004-3091-4951"
+version: "1.0.0"
+date-released: "2026-12-17"
+doi: "10.5281/zenodo.25323715"
+repository-code: "https://github.com/astandrik/hypergraph-counting-thresholds"
+license: MIT
+keywords:
+  - approximate counting
+  - hypergraphs
+  - dominating sets
+  - Lean 4
+  - formal verification

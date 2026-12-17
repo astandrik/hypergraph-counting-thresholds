@@ -1,0 +1,163 @@
+[
+  {
+    "name": "first degree",
+    "from": "11 u < 1/2",
+    "to": "11 u < 1/3",
+    "body": "unitThreshold a b",
+    "line": 18
+  },
+  {
+    "name": "six private",
+    "from": "∧ 1/64 < treePenalty 374",
+    "to": "∧ 1/63 < treePenalty 374",
+    "body": "sixThreshold a b",
+    "line": 22
+  },
+  {
+    "name": "non-unique",
+    "from": "5/16 < y",
+    "to": "6/16 < y",
+    "body": "treeCycle",
+    "line": 27
+  },
+  {
+    "name": "comparator",
+    "from": "b*(1/4)/(1-b*(1/4))",
+    "to": "b*(1/8)/(1-b*(1/8))",
+    "body": "manyToOne S x c b n positive small lo hi l h",
+    "line": 36
+  },
+  {
+    "name": "slack",
+    "from": "0 < δ ∧",
+    "to": "1 < δ ∧",
+    "body": "uniformGap hd ht B h0 h1 E S x b a ha count pen low high",
+    "line": 54
+  },
+  {
+    "name": "relative error",
+    "from": "B ≤ (1+ε)*A",
+    "to": "B ≤ (1-ε)*A",
+    "body": "relativeError W u v L ε tree pos le enough",
+    "line": 62
+  },
+  {
+    "name": "drop guards",
+    "from": "(h : Guards R K)",
+    "to": "(h : True)",
+    "body": "dominationIff R K h S",
+    "line": 68
+  },
+  {
+    "name": "degree 13",
+    "from": "degree (.inl v) = 13",
+    "to": "degree (.inl v) = 12",
+    "body": "hardGraph R K two regular matching valid",
+    "line": 83
+  },
+  {
+    "name": "degree 11",
+    "from": ".card ≤ 11 :=",
+    "to": ".card ≤ 10 :=",
+    "body": "easyGraph G ⟨hi,hr⟩ hd",
+    "line": 91
+  },
+  {
+    "name": "capacity",
+    "from": "(3*D-d)*(2*k)",
+    "to": "(3*D-d)*k",
+    "body": "Transfer.bundle D d k j h losses",
+    "line": 95
+  },
+  {
+    "name": "cut direction",
+    "from": " q q < (Transfer.factor",
+    "to": " q q > (Transfer.factor",
+    "body": "Transfer.preference U V p q hu hv hd",
+    "line": 99
+  },
+  {
+    "name": "labelled group weight",
+    "from": "(1+2*(1/(2:ℝ)^d))^",
+    "to": "(1+3*(1/(2:ℝ)^d))^",
+    "body": "Rigidity.exactOptimum R d hd two hl reg w",
+    "line": 117
+  },
+  {
+    "name": "hidden vertex count",
+    "from": "(d+1)*(Rigidity.defect R%2)",
+    "to": "(d+2)*(Rigidity.defect R%2)",
+    "body": "Rigidity.optimalSize R d hd two hl reg G h cap tight",
+    "line": 125
+  },
+  {
+    "name": "retained matching",
+    "from": "(Terminal.base G).degree v = 1",
+    "to": "(Terminal.base G).degree v = 2",
+    "body": "Terminal.reconstruct R G two hl h lo cap",
+    "line": 134
+  },
+  {
+    "name": "drop pair tests",
+    "from": "(small : ∀ X : Finset V, X.card ≤ 2",
+    "to": "(small : ∀ X : Finset V, X.card ≤ 1",
+    "body": "Terminal.allFromTwo R G two hl lo cap small",
+    "line": 142
+  },
+  {
+    "name": "threshold equality",
+    "from": "(lt : ε < (1 - 1/(2:ℝ)^(d-1))^2 / 8)",
+    "to": "(lt : ε ≤ (1 - 1/(2:ℝ)^(d-1))^2 / 8)",
+    "body": "Stability.recognized R G d ε hd two hl reg pos lt obs cap",
+    "line": 153
+  },
+  {
+    "name": "sharp error at two",
+    "from": "1-(1-(1/(2:ℝ)^d)/(1+2^d))^(min 2",
+    "to": "1-(1-(1/(2:ℝ)^d)/(2+2^d))^(min 2",
+    "body": "Distortion.exactTwo R d ε hd two hl reg pos",
+    "line": 161
+  },
+  {
+    "name": "joint cutoff",
+    "from": "min ((1 - 1/(2:ℝ)^(d-1))^2/8)",
+    "to": "min ((1 - 1/(2:ℝ)^(d-1))^2/7)",
+    "body": "Distortion.jointLower R G d t ε hd ht two hl reg pos obs cap",
+    "line": 168
+  },
+  {
+    "name": "size of canonical graph",
+    "from": "Fintype.card E + (d+1)*Rigidity.defect R",
+    "to": "Fintype.card E + d*Rigidity.defect R",
+    "body": "Distortion.simultaneous R d hd two hl reg",
+    "line": 176
+  },
+  {
+    "name": "singleton sign",
+    "from": "(Terminal.fiber G {v}).card < (Terminal.fiber G ∅).card",
+    "to": "(Terminal.fiber G {v}).card > (Terminal.fiber G ∅).card",
+    "body": "Diagnosis.singletonLoss G v bad",
+    "line": 181
+  },
+  {
+    "name": "missing row direction",
+    "from": ".card < 2*(Terminal.fiber G (R i))",
+    "to": ".card > 2*(Terminal.fiber G (R i))",
+    "body": "Diagnosis.missingExcess R G two hl lo i x y pair miss tx ty first",
+    "line": 189
+  },
+  {
+    "name": "witness condition",
+    "from": "(touch : G.Adj (.inr (f i)) (.inr a))",
+    "to": "(touch : True)",
+    "body": "Diagnosis.dirtyExcess R G f two hl lo cap old hw i a touch",
+    "line": 197
+  },
+  {
+    "name": "clean row required",
+    "from": "∀ i, ∃ a, Terminal.clean R G i a) ↔",
+    "to": "∀ i, ∃ a, Terminal.witness R G i a) ↔",
+    "body": "Diagnosis.patternIff R G two hl lo cap",
+    "line": 205
+  }
+]

@@ -1,0 +1,16 @@
+name = "approximation_thresholds"
+version = "0.5.0"
+defaultTargets = ["Thresholds"]
+
+[leanOptions]
+autoImplicit = false
+warningAsError = true
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.33.1"
+
+[[lean_lib]]
+name = "Thresholds"
+roots = ["OneEdge","Factor","Arity","Contraction","Messages","Segment","Truncation","Spin","Envelope","Compare","Reduction","Stationary","Shift","Sharp","Uniform","Cutoffs","Incidence","GraphCounts","GraphClass","Host","Ports","Transfer","Conditional","Forced","Necessary","Hidden","Cost","Exposure","Deficiency","Pairs","Stars","Attain","Optimum","Integrality","Size","Terminal","Survive","Witnesses","Saturate","Recover","AllCounts","Upward","Branches","Overlap","Observations","Survival","Reserves","Account","Recognition","Misses","Erasure","Skeleton","TwoContacts","Uncovered","Radius","Canonical","Pool","LeafChoices","Surplus","RadiusOpt","CostsMany","Groups","Joint","Vicinity","Packing","JointThreshold","LocalTest","Missing","Diagnostic","Audit"]

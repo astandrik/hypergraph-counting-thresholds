@@ -1,0 +1,207 @@
+import Cutoffs
+import Truncation
+import GraphClass
+import Transfer
+import Conditional
+import Diagnostic
+
+/-! Independent applications of the registered public results. Numerals paired
+with real expressions are explicitly typed where inference could select naturals. -/
+
+set_option autoImplicit false
+open scoped Classical
+open Finset Real PrivateCNF Domination
+
+-- Two real tree boundaries. Three separate inequalities prevent integer division.
+example {t u : ℝ} (a : IsRoot 10 t) (b : IsRoot 11 u) :
+    treePenalty 11 u < 1/3 ∧ (1:ℝ)/2 < 201/400 ∧ 201/400 < treePenalty 10 t :=
+  unitThreshold a b
+
+example {t u : ℝ} (a : IsRoot 374 t) (b : IsRoot 375 u) :
+    treePenalty 375 u < 1/64 ∧ 1/63 < treePenalty 374 t :=
+  sixThreshold a b
+
+example :
+    ∃ x y : ℝ, 0 < x ∧ x ≤ 1/4 ∧ 6/16 < y ∧
+      x = ((1+y/2)/(1+y))^11 ∧ y = ((1+x/2)/(1+x))^11 :=
+  treeCycle
+
+-- Reconstruction of the edge comparison using the literal child function.
+example {α : Type*} (S : Finset α) (x : α → ℝ) (c b : ℝ)
+    (n : 2 ≤ S.card) (positive : ∀ i ∈ S, 0 < x i) (small : ∀ i ∈ S, x i ≤ 1/2)
+    (lo : 5/4 ≤ c) (hi : c ≤ 27/10) (l : 0 ≤ b) (h : b ≤ 1) :
+    let z := b * ∏ i ∈ S, x i
+    z/(1-z) * (∑ i ∈ S, (1-x i)*(c + log ((1-x i)/x i))) + log (1-z) ≤
+      b*(1/8)/(1-b*(1/8)) * ((1-1/4)*(c + log ((1-1/4)/(1/4)))) + log (1-b*(1/4)) :=
+  manyToOne S x c b n positive small lo hi l h
+
+example {ι α : Type*} {d : ℕ} (hd : 5 ≤ d) {t : ℝ}
+    (ht : 0 < t ∧ t < 1 ∧ t^(d+1)+((d:ℝ)+1)*t=d)
+    (B : ℝ) (h0 : 0 ≤ B) (h1 : B < (1-t)*(1+1/t^d))
+    (E : Finset ι) (S : ι → Finset α) (x : ι → α → ℝ) (b : ι → ℝ)
+    (a : ℝ) (ha : 0 ≤ a) (count : E.card ≤ d)
+    (pen : ∀ e ∈ E, 0 ≤ b e ∧ b e ≤ B)
+    (low : ∀ e ∈ E, ∀ i ∈ S e, 0 < x e i)
+    (high : ∀ e ∈ E, ∀ i ∈ S e, x e i ≤ 1/2) :
+    let p := (1-t)*(1+1/t^d)
+    let y := t^d/(1+t^d)
+    let c := 2/(1-2*y+1/(d:ℝ))-log ((1-y)/y)
+    let δ := (c-B/p*c)/(c+d*(-log (1-B)))
+    let z := fun e ↦ b e * ∏ j ∈ S e, x e j
+    1 < δ ∧
+      (∑ e ∈ E, z e/(1-z e) * ∑ j ∈ S e, weight c (x e j)) /
+        (c+(a+∑ e ∈ E, -log (1-z e))) ≤ 1-δ :=
+  uniformGap hd ht B h0 h1 E S x b a ha count pen low high
+
+example (W : Finset ℕ) (u v : ℕ → ℝ) (L : ℕ) (ε : ℝ)
+    (tree : ∀ i ∈ W, Visit 11 L (u i) (v i))
+    (pos : 0 < ε) (le : ε ≤ 1) (enough : 36*(W.card:ℝ)*(99999/100000:ℝ)^L ≤ ε) :
+    let A := ∏ i ∈ W, (1 - prob (u i))⁻¹
+    let B := ∏ i ∈ W, (1 - prob (v i))⁻¹
+    (1-ε)*A ≤ B ∧ B ≤ (1-ε)*A :=
+  relativeError W u v L ε tree pos le enough
+
+example {V E : Type*} [Fintype V] [Fintype E] (R : E → Finset V)
+    (K : SimpleGraph V) (h : True) (S : Finset (V ⊕ E)) :
+    (∀ x, x ∈ S ∨ ∃ y ∈ S, (liftGraph R K).Adj x y) ↔
+    ∀ i, Sum.inr i ∈ S ∨ ∃ y ∈ R i, Sum.inl y ∈ S :=
+  dominationIff R K h S
+
+example {V E : Type*} [Fintype V] [Fintype E]
+    (R : E → Finset V) (K : SimpleGraph V)
+    (two : ∀ i, (R i).card = 2)
+    (regular : ∀ v, (univ.filter fun i ↦ v ∈ R i).card = 12)
+    (matching : ∀ v, K.degree v = 1)
+    (valid : ∀ v w, K.Adj v w → ∃ i, R i = {v,w}) :
+    independentRows (liftGraph R K) ∧
+    ((univ.filter (Dominates (liftGraph R K))).card : ℝ) =
+      2 ^ Fintype.card E * ∑ X : Finset V,
+        (1/2:ℝ) ^ (univ.filter fun i ↦ R i ⊆ X).card ∧
+    (∀ v, (liftGraph R K).degree (.inl v) = 12) ∧
+    (∀ i, (liftGraph R K).degree (.inr i) = 2) ∧
+    Fintype.card (V ⊕ E) = 7 * Fintype.card V :=
+  hardGraph R K two regular matching valid
+
+example {V E : Type*} [Fintype V] [Fintype E] (G : SimpleGraph (V ⊕ E))
+    (hi : ∀ i j : E, ¬ G.Adj (.inr i) (.inr j))
+    (hr : ∀ v, ∃ i : E, ∀ w, w = Sum.inr i ∨ G.Adj (.inr i) w → w = v ∨ G.Adj v w)
+    (hd : ∀ v, G.degree v ≤ 12) :
+    (domCount G : ℝ) = 2 ^ Fintype.card E * spin (rows G) ∧
+    ∀ v, (univ.filter fun i ↦ v ∈ rows G i ∧ 2 ≤ (rows G i).card).card ≤ 10 :=
+  easyGraph G ⟨hi,hr⟩ hd
+
+example (D d k j : ℕ) (h : d ≤ D) (losses : 12*j ≤ 2*(3*D)*k) :
+    j ≤ (3*D-d)*k ∧ 2*(3*D)*k = 6*(D*k) :=
+  Transfer.bundle D d k j h losses
+
+example (U V p q : ℝ) (hu : 0 < U) (hv : U < V) (hd : p ≠ q) :
+    Transfer.factor U V p p * Transfer.factor U V q q > (Transfer.factor U V p q)^2 :=
+  Transfer.preference U V p q hu hv hd
+
+-- In this section the verifier fixes the interpretations of the visible
+-- labels, the two terminal tests and the reported numerical cutoffs.
+section Structural
+variable {V E : Type} [Fintype V] [Fintype E]
+variable (R : E → Finset V) (d : ℕ) (two : ∀ i, (R i).card = 2)
+variable (hl : Rigidity.linear R)
+variable (reg : ∀ v, (univ.filter fun i ↦ v ∈ R i).card = d)
+
+example (hd : 2 ≤ d) (w : ℝ) :
+    (∃ (A : Type) (_ : Fintype A) (G : SimpleGraph ((V ⊕ E) ⊕ A)),
+      (∀ S, (Rigidity.extensions G S).Nonempty ↔ Satisfies R S) ∧
+      (∀ z, G.degree z ≤ d+1) ∧
+      ∀ S T, Satisfies R T → ((Rigidity.extensions G S).card:ℝ) ≤
+        w * (Rigidity.extensions G T).card) ↔
+      (1+3*(1/(2:ℝ)^d))^(Rigidity.defect R / 2) *
+        (1+1/(2:ℝ)^d)^(Rigidity.defect R % 2) ≤ w :=
+  Rigidity.exactOptimum R d hd two hl reg w
+
+example {A : Type} [Fintype A] (hd : 2 ≤ d)
+    (G : SimpleGraph ((V ⊕ E) ⊕ A)) (h : Rigidity.models R G)
+    (cap : ∀ z, G.degree z ≤ d+1)
+    (tight : ∀ T, Satisfies R T →
+      ((Rigidity.extensions G univ).card:ℝ) ≤ Rigidity.charge R d * (Rigidity.extensions G T).card) :
+    d*(Rigidity.defect R/2)+(d+2)*(Rigidity.defect R%2) ≤ Fintype.card A :=
+  Rigidity.optimalSize R d hd two hl reg G h cap tight
+
+example {A : Type} [Fintype A] (G : SimpleGraph (V ⊕ A))
+    (h : Terminal.twoTests R G) (lo : ∀ v, 3 ≤ (univ.filter fun i ↦ v ∈ R i).card)
+    (cap : ∀ v, G.degree (.inl v) ≤ (univ.filter fun i ↦ v ∈ R i).card + 1) :
+    (∀ v, (Terminal.base G).degree v = 2) ∧
+    (∀ v w, (Terminal.base G).Adj v w → ∃ i, R i = {v,w}) ∧
+    ∃ f : E → A, Function.Injective f ∧ (∀ i, Terminal.clean R G i (f i)) ∧
+      ∀ v, Terminal.link G v = (univ.filter fun i ↦ v ∈ R i).image f :=
+  Terminal.reconstruct R G two hl h lo cap
+
+example {A : Type} [Fintype A] (G : SimpleGraph (V ⊕ A))
+    (lo : ∀ v, 3 ≤ (univ.filter fun i ↦ v ∈ R i).card)
+    (cap : ∀ v, G.degree (.inl v) ≤ (univ.filter fun i ↦ v ∈ R i).card + 1)
+    (small : ∀ X : Finset V, X.card ≤ 1 → (Terminal.fiber G X).card *
+      2 ^ (Terminal.active R X).card = (Terminal.fiber G ∅).card) :
+    ∀ X, (Terminal.fiber G X).card * 2 ^ (Terminal.active R X).card = (Terminal.fiber G ∅).card :=
+  Terminal.allFromTwo R G two hl lo cap small
+
+example {A : Type} [Fintype A] (G : SimpleGraph (V ⊕ A)) (ε : ℝ)
+    (hd : 3 ≤ d) (pos : 0 ≤ ε) (lt : ε ≤ (1 - 1/(2:ℝ)^(d-1))^2 / 8)
+    (obs : ∀ X : Finset V, X.card ≤ 2 →
+      |2^(Terminal.active R X).card * ((Terminal.fiber G X).card:ℝ) -
+        (Terminal.fiber G ∅).card| ≤ ε * (Terminal.fiber G ∅).card)
+    (cap : ∀ v : V, G.degree (.inl v) ≤ d+1) :
+    ∃ f : E → A, Function.Injective f ∧
+      ∀ i, (∀ v, G.Adj (.inr (f i)) (.inl v) ↔ v ∈ R i) ∧
+        ∀ b, ¬ G.Adj (.inr (f i)) (.inr b) :=
+  Stability.recognized R G d ε hd two hl reg pos lt obs cap
+
+example (hd : 3 ≤ d) (ε : ℝ) (pos : 0 ≤ ε) :
+    (∃ (A : Type) (_ : Fintype A) (G : SimpleGraph (V ⊕ A)),
+      (∀ z, G.degree z ≤ d+1) ∧ (∀ X : Finset V, X.card ≤ 2 →
+        |2^(Terminal.active R X).card * ((Terminal.fiber G X).card:ℝ) -
+          (Terminal.fiber G ∅).card| ≤ ε * (Terminal.fiber G ∅).card)) ↔
+      1-(1-(1/(2:ℝ)^d)/(2+2^d))^(min 2 (Rigidity.defect R)) ≤ ε :=
+  Distortion.exactTwo R d ε hd two hl reg pos
+
+example {A : Type} [Fintype A] (G : SimpleGraph (V ⊕ A)) (t : ℕ) (ε : ℝ)
+    (hd : 3 ≤ d) (ht : 2 ≤ t) (pos : 0 ≤ ε) (obs : Distortion.accurate R G t ε)
+    (cap : ∀ z, G.degree z ≤ d+1) :
+    min ((1 - 1/(2:ℝ)^(d-1))^2/7)
+      (1-(1-(1/(2:ℝ)^d)/(1+2^d))^(min t (Rigidity.defect R))) ≤ ε :=
+  Distortion.jointLower R G d t ε hd ht two hl reg pos obs cap
+
+example (hd : 3 ≤ d) :
+    ∃ (A : Type) (_ : Fintype A) (G : SimpleGraph (V ⊕ A)),
+      Fintype.card A = Fintype.card E + d*Rigidity.defect R ∧
+      (∀ z, G.degree z ≤ d+1) ∧
+      ∀ t, 2 ≤ t → ∀ ε : ℝ, 0 ≤ ε → (Distortion.accurate R G t ε ↔
+        1-(1-(1/(2:ℝ)^d)/(1+2^d))^(min t (Rigidity.defect R)) ≤ ε) :=
+  Distortion.simultaneous R d hd two hl reg
+
+example {A : Type} [Fintype A] (G : SimpleGraph (V ⊕ A)) (v : V)
+    (bad : ¬ Diagnosis.passes G v) :
+    (Terminal.fiber G {v}).card > (Terminal.fiber G ∅).card :=
+  Diagnosis.singletonLoss G v bad
+
+example {A : Type} [Fintype A] (G : SimpleGraph (V ⊕ A))
+    (lo : ∀ v, 3 ≤ (univ.filter fun i ↦ v ∈ R i).card)
+    (i : E) (x y : V) (pair : R i = {x,y}) (miss : ∀ a, ¬Terminal.witness R G i a)
+    (tx : Diagnosis.passes G x) (ty : Diagnosis.passes G y)
+    (first : ¬G.Adj (.inl x) (.inl y) ∨ Terminal.missingCovered R G) :
+    (Terminal.fiber G ∅).card > 2*(Terminal.fiber G (R i)).card :=
+  Diagnosis.missingExcess R G two hl lo i x y pair miss tx ty first
+
+example {A : Type} [Fintype A] (G : SimpleGraph (V ⊕ A)) (f : E → A)
+    (lo : ∀ v, 3 ≤ (univ.filter fun i ↦ v ∈ R i).card)
+    (cap : ∀ v, G.degree (.inl v) ≤ (univ.filter fun i ↦ v ∈ R i).card + 1)
+    (old : ∀ v, Stability.oldNeighbor G v) (hw : ∀ i, Terminal.witness R G i (f i))
+    (i : E) (a : A) (touch : True) :
+    (Terminal.fiber G ∅).card < 2 * (Terminal.fiber G (R i)).card :=
+  Diagnosis.dirtyExcess R G f two hl lo cap old hw i a touch
+
+example {A : Type} [Fintype A] (G : SimpleGraph (V ⊕ A))
+    (lo : ∀ v, 3 ≤ (univ.filter fun i ↦ v ∈ R i).card)
+    (cap : ∀ v, G.degree (.inl v) ≤ (univ.filter fun i ↦ v ∈ R i).card + 1) :
+    ((∀ v, Stability.oldNeighbor G v) ∧
+      (∀ x y, (Terminal.base G).Adj x y → ∃ i, R i = {x,y}) ∧
+      ∀ i, ∃ a, Terminal.witness R G i a) ↔ ∀ X, Terminal.correct R G X :=
+  Diagnosis.patternIff R G two hl lo cap
+
+end Structural

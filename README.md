@@ -2,7 +2,7 @@
 
 Python algorithms, exact checks and Lean 4 proofs for **A sharp threshold for one-sided hypergraph penalties and a degree-13 bound for counting dominating sets** by [Anton Standrik](https://orcid.org/0009-0004-3091-4951).
 
-[Software v1.0.0](https://doi.org/10.5281/zenodo.25323715) · [Formal coverage](SCOPE.md) · [MIT license](LICENSE)
+[Preprint](https://www.alphaxiv.org/abs/2612.hypergraph-counting-thresholds) · [Paper DOI 10.83249/xm0y-5r29](https://doi.org/10.83249/xm0y-5r29) · [Software v1.0.0](https://doi.org/10.5281/zenodo.25323715) · [Formal coverage](SCOPE.md) · [MIT license](LICENSE)
 
 ## What the algorithms do
 
@@ -36,7 +36,7 @@ The reference run compiled 70 modules in an empty local object directory and ver
 
 ## Cite and reproduce
 
-Use version 1.0.0 and its [version DOI](https://doi.org/10.5281/zenodo.25323715) for these results. The GitHub release and Zenodo deposit are being prepared from the verified sources. Run `shasum -a 256 -c SHA256SUMS` from the unpacked directory to verify the files. See [CITATION.cff](CITATION.cff) for citation metadata.
+Use version 1.0.0 and its [version DOI](https://doi.org/10.5281/zenodo.25323715) for these results. The ZIP on Zenodo and the release asset on GitHub are the same archive. Run `shasum -a 256 -c SHA256SUMS` from the unpacked directory to verify the files. See [CITATION.cff](CITATION.cff) for citation metadata.
 
 ## Research process
 

@@ -17,3 +17,14 @@ keywords:
   - dominating sets
   - Lean 4
   - formal verification
+references:
+  - type: article
+    title: "A sharp threshold for one-sided hypergraph penalties and a degree-13 bound for counting dominating sets"
+    authors:
+      - family-names: Standrik
+        given-names: Anton
+        orcid: "https://orcid.org/0009-0004-3091-4951"
+    year: 2026
+    date-published: "2026-12-17"
+    doi: "10.83249/xm0y-5r29"
+    url: "https://www.alphaxiv.org/abs/2612.hypergraph-counting-thresholds"
